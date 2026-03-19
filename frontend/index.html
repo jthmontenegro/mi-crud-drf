@@ -1,0 +1,103 @@
+﻿<!DOCTYPE html>
+<html>
+<head>
+    <title>CRUD Proyectos</title>
+    <style>
+        body { font-family: Arial; margin: 20px; background: #f5f5f5; }
+        .container { max-width: 1200px; margin: auto; }
+        h1 { color: #333; }
+        form { background: white; padding: 20px; border-radius: 8px; margin-bottom: 20px; }
+        .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 20px; }
+        .card { background: white; padding: 15px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+        button { background: #007bff; color: white; border: none; padding: 10px; border-radius: 4px; cursor: pointer; }
+        button:hover { background: #0056b3; }
+        input, textarea { width: 100%; padding: 8px; margin: 5px 0; border: 1px solid #ddd; border-radius: 4px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🚀 Gestión de Proyectos</h1>
+        
+        <form id="formProyecto">
+            <h3>Crear Nuevo Proyecto</h3>
+            <input type="text" id="titulo" placeholder="Título" required>
+            <textarea id="descripcion" placeholder="Descripción" required></textarea>
+            <input type="date" id="fecha_inicio" required>
+            <button type="submit">Guardar</button>
+        </form>
+
+        <h2>Lista de Proyectos</h2>
+        <div id="proyectos" class="grid"></div>
+    </div>
+
+    <script>
+        const API = 'http://localhost:8000/api/proyectos/';
+        
+        // Cargar proyectos al iniciar
+        cargarProyectos();
+        
+        async function cargarProyectos() {
+            try {
+                const res = await fetch(API);
+                const proyectos = await res.json();
+                const grid = document.getElementById('proyectos');
+                
+                if (proyectos.length === 0) {
+                    grid.innerHTML = '<p>No hay proyectos creados</p>';
+                } else {
+                    grid.innerHTML = proyectos.map(p => 
+                        <div class="card">
+                            <h3></h3>
+                            <p></p>
+                            <p>📅 Inicio: </p>
+                            <p></p>
+                            <button onclick="verDetalle()">Ver Detalle</button>
+                        </div>
+                    ).join('');
+                }
+            } catch (error) {
+                console.error('Error:', error);
+            }
+        }
+        
+        async function verDetalle(id) {
+            try {
+                const res = await fetch(API + id + '/');
+                const p = await res.json();
+                alert(
+                    ID: 
+                    Título: 
+                    Descripción: 
+                    Inicio: 
+                    Estado: 
+                );
+            } catch (error) {
+                console.error('Error:', error);
+            }
+        }
+        
+        document.getElementById('formProyecto').onsubmit = async (e) => {
+            e.preventDefault();
+            
+            const proyecto = {
+                titulo: document.getElementById('titulo').value,
+                descripcion: document.getElementById('descripcion').value,
+                fecha_inicio: document.getElementById('fecha_inicio').value,
+                activo: true
+            };
+            
+            try {
+                await fetch(API, {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify(proyecto)
+                });
+                cargarProyectos();
+                e.target.reset();
+            } catch (error) {
+                console.error('Error:', error);
+            }
+        };
+    </script>
+</body>
+</html>
